@@ -14,6 +14,14 @@
 
     var STRINGS = {
         es: {
+            'board.title': 'Ranking de hoy',
+            'board.empty': 'Nadie en {l} todavía. ¡Sé el primero!',
+            'board.pending': '{n} partidas verificándose…',
+            'board.sent': 'Verificando tu partida…',
+            'board.name': 'Tus iniciales:',
+            'board.how': 'Cada puntaje se verifica: nuestro servidor vuelve a jugar tu partida con tus mismas órdenes.',
+            'board.off': 'El ranking no está disponible ahora.',
+            'board.btn': 'Ranking',
             'rec.neon-command': 'Estrategia: gánale a mi bot.',
             'surrender': 'Rendirse',
             'sudden': '¡Muerte súbita!',
@@ -144,6 +152,14 @@
             'rec.neon-highway': 'Carrera synthwave: mejora tu vuelta más rápida.'
         },
         en: {
+            'board.title': "Today's ranking",
+            'board.empty': 'Nobody on {l} yet. Be the first!',
+            'board.pending': '{n} games being verified…',
+            'board.sent': 'Verifying your game…',
+            'board.name': 'Your initials:',
+            'board.how': 'Every score is verified: our server replays your game with your exact orders.',
+            'board.off': 'The ranking is not available right now.',
+            'board.btn': 'Ranking',
             'rec.neon-command': 'Strategy: beat my bot.',
             'surrender': 'Give up',
             'sudden': 'Sudden death!',
@@ -274,6 +290,14 @@
             'rec.neon-highway': 'Synthwave racer: beat your fastest lap.'
         },
         zh: {
+            'board.title': "今日排行",
+            'board.empty': "{l}还没有人上榜，来当第一名！",
+            'board.pending': "{n} 局正在验证…",
+            'board.sent': "正在验证你的对局…",
+            'board.name': "你的缩写：",
+            'board.how': "每个分数都经过验证：服务器会用你的指令重放你的对局。",
+            'board.off': "排行榜暂时不可用。",
+            'board.btn': "排行",
             'rec.neon-command': "策略：打败我的机器人。",
             'surrender': "认输",
             'sudden': "突然死亡！",

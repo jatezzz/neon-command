@@ -163,6 +163,9 @@
         this.botThink = 0; this.botWant = null; this.botMode = 'gather';
         this.stats = { kills: 0, built: 0, crystals: 0, lost: 0, damage: 0 };
         this.counts = { orders: 0, autos: 0, tips: 0, pauses: 0, frames: 0, wall: 0 };
+        //  Replay record (JOHN-427 verified ranking): every player action with the simulation step it happened before.
+        //  Same plan + same actions at the same steps = the same game, so the server can replay it and check the score.
+        this.tick = 0; this.inputs = [];
         this.endFor = 0;
         this.reported = -1;
         this.goalPassed = false;
@@ -318,6 +321,39 @@
         return ORDER.filter(function (k) { return UNITS[k].beats === top; })[0];
     };
 
+    //  Every player action of a battle goes through act(): it is recorded for the replay, then applied.
+    //  b = buy (or queue) a unit, s = pick a group, o = order to a point, t = auto-buy on/off, x = surrender.
+    Game.prototype.act = function (a) {
+        if (this.state !== 'play' || (this.paused && a.a !== 'x')) { return; }
+        if (a.a === 'o') { a.x = Math.round(a.x * 10) / 10; a.y = Math.round(a.y * 10) / 10; }
+        if (this.inputs && this.inputs.length < 20000) {
+            this.inputs.push(a.a === 'o' ? [this.tick, 'o', a.x, a.y] : (a.u ? [this.tick, a.a, a.u] : [this.tick, a.a]));
+        }
+        this.apply(a);
+    };
+    Game.prototype.apply = function (a) {
+        if (a.a === 'b') { if (!this.buy('you', a.u)) { this.enqueue(a.u); } }
+        else if (a.a === 's') { this.selected = a.u; }
+        else if (a.a === 'o') { this.order(a.x, a.y, a.via); }
+        else if (a.a === 't') { this.toggleAuto(); }
+        else if (a.a === 'x') { this.log('surrender'); this.finish(false); }
+    };
+    //  Replays a recorded battle headlessly (used by the server's verifier and the tests). Returns the outcome.
+    Game.prototype.replay = function (level, inputs, maxSteps) {
+        this.frame = function () {}; this.draw = function () {};
+        this.setLevel(level); this.startRun();
+        var i = 0, n = 0, lim = maxSteps || 120 * 1200;
+        while (this.state !== 'over' && n < lim) {
+            while (i < inputs.length && inputs[i][0] <= this.tick) {
+                var r = inputs[i++], a = { a: r[1] };
+                if (r[1] === 'o') { a.x = r[2]; a.y = r[3]; } else if (r[2]) { a.u = r[2]; }
+                if (this.state === 'play') { this.apply(a); }
+            }
+            this.update(STEP); n++;
+        }
+        return { state: this.state, won: !!this.won, score: this.score, battle_s: Math.round(this.battle), tick: this.tick };
+    };
+
     //  Send the selected group (or everyone) to a point. They fight what they meet on the way.
     Game.prototype.order = function (x, y, via) {
         var sel = this.selected, n = 0;
@@ -394,6 +430,7 @@
 
     Game.prototype.update = function (dt) {
         this.time += dt;
+        if (this.state === 'play' || this.state === 'ending') { this.tick += 1; }
         if (this.state === 'play') {
             this.battle += dt;
             var oy = this.owned('you'), ob = this.owned('bot');
@@ -779,7 +816,7 @@
             var b = this.pauseButtons(), hitP = function (r) { return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; };
             if (hitP(b.sound)) { this.toggleSound(); return; }                 // stays paused
             this.requestPause(false);
-            if (hitP(b.surrender)) { this.log('surrender'); this.finish(false); }
+            if (hitP(b.surrender)) { this.act({ a: 'x' }); }
             return;
         }
         if (this.state === 'title') {
@@ -792,11 +829,11 @@
         if (y >= FIELD_B) {
             var hitBtn = this.barLayout().filter(function (b) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; })[0];
             if (!hitBtn) { return; }
-            if (hitBtn.kind === 'buy') { if (!this.buy('you', hitBtn.unit)) { this.enqueue(hitBtn.unit); } }
-            else { this.selected = hitBtn.unit; this.sound.tone(700, 0.03, 'sine', 0.04); }
+            if (hitBtn.kind === 'buy') { this.act({ a: 'b', u: hitBtn.unit }); }
+            else { this.act({ a: 's', u: hitBtn.unit }); this.sound.tone(700, 0.03, 'sine', 0.04); }
             return;
         }
-        this.order(x, y);
+        this.act({ a: 'o', x: x, y: y, via: 'tap' });
     };
     //  Keyboard: 1 2 3 buy, Q W E R pick a group, Space starts, Esc or P pauses.
     Game.prototype.keyDown = function (code) {
@@ -809,14 +846,14 @@
         }
         var buys = { 49: 'spark', 50: 'lancer', 51: 'bulwark' }, sels = { 81: 'all', 87: 'spark', 69: 'lancer', 82: 'bulwark' };
         if (this.state === 'title' && buys[code]) { this.setLevel(LEVEL_KEYS[code - 49]); return; }
-        if (this.state === 'play' && buys[code]) { if (!this.buy('you', buys[code])) { this.enqueue(buys[code]); } }
-        if (this.state === 'play' && sels[code]) { this.selected = sels[code]; }
+        if (this.state === 'play' && buys[code]) { this.act({ a: 'b', u: buys[code] }); }
+        if (this.state === 'play' && sels[code]) { this.act({ a: 's', u: sels[code] }); }
         if (this.state !== 'play' || this.paused) { return; }
         //  Orders without the mouse: A attacks the bot's core, S takes the nearest crystal that is not yours, D comes home.
-        if (code === 65) { this.order(this.cores.bot.x, this.cores.bot.y + CORE_R + 10, 'key'); }
-        else if (code === 83) { var g = this.nearestFree(); if (g) { this.order(g.x, g.y, 'key'); } }
-        else if (code === 68) { this.order(this.cores.you.x, this.cores.you.y - CORE_R - 24, 'key'); }
-        else if (code === 66) { this.toggleAuto(); }
+        if (code === 65) { this.act({ a: 'o', x: this.cores.bot.x, y: this.cores.bot.y + CORE_R + 10, via: 'key' }); }
+        else if (code === 83) { var g = this.nearestFree(); if (g) { this.act({ a: 'o', x: g.x, y: g.y, via: 'key' }); } }
+        else if (code === 68) { this.act({ a: 'o', x: this.cores.you.x, y: this.cores.you.y - CORE_R - 24, via: 'key' }); }
+        else if (code === 66) { this.act({ a: 't' }); }
     };
 
     //  The crystal that is not yours nearest the selected group (or your core when the group is empty).
