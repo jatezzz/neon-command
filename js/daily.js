@@ -19,6 +19,7 @@
         portalHost: 'games.johnandrestrujillo.com',
         playPath: '/play/neon-command',
         eventsPath: '/e',
+        ver: '20261130tel',               // sent with each match summary (JOHN-427)
         firstDay: '2026-11-22',          // challenge #1 (launch day)
         buttonsDelayMs: 700,             // game-over buttons ignore taps at first (players are still tapping)
         //  Games recommended on the game-over screen; one per day, in turn.
@@ -221,6 +222,34 @@
         } catch (err) { /* measurement must never break the game */ }
     }
 
+    //  One anonymous summary per finished game (JOHN-427): numbers about the match, no id, no cookie.
+    //  The portal stores it (openarcade-telemetry) to see how people play each level and how the server answers.
+    var matches = [];
+    function hostKind() {
+        var h = window.location.hostname;
+        if (h === CONFIG.portalHost) { return 'portal'; }
+        if (/itch\.(io|zone)$/.test(h)) { return 'itch'; }
+        if (/gamejolt/.test(h)) { return 'gamejolt'; }
+        if (/github\.io$/.test(h)) { return 'ghpages'; }
+        return 'other';
+    }
+    function sendMatch(game, summary) {
+        if (!game || !game.matchSummary) { return; }
+        var m = game.matchSummary();
+        m.game = CONFIG.game; m.day = today(); m.host = hostKind(); m.embed = embedded; m.lang = I.lang;
+        m.attempts = summary.attempts; m.streak = summary.streak; m.ver = CONFIG.ver || '';
+        //  Our own browsers (?oa_me=1 on the portal, same flag as the traffic report) and test runs are marked, not counted.
+        try { m.syn = /[?&]oa_me=1/.test(window.location.search) || window.localStorage.getItem('oa_me') === '1'; } catch (err) { m.syn = false; }
+        matches.push(m);
+        if (!trackingAllowed()) { return; }
+        try {
+            var body = JSON.stringify(m);
+            //  text/plain keeps it a simple request (no CORS preflight) from itch.io and Game Jolt too.
+            if (navigator.sendBeacon) { navigator.sendBeacon(CONFIG.portal + '/t/match', new Blob([body], { type: 'text/plain' })); }
+            else { var x = new XMLHttpRequest(); x.open('POST', CONFIG.portal + '/t/match'); x.setRequestHeader('Content-Type', 'text/plain'); x.send(body); }
+        } catch (err) { /* measurement must never break the game */ }
+    }
+
     //  Count arrivals that came from a tagged link (shared result, article, another copy of the game).
     function trackArrival() {
         var search = window.location.search;
@@ -296,6 +325,7 @@
         lastShare = { text: shareText(result, summary), url: shareUrl(result.score), outcome: o, headline: headline, joke: joke };
         track('over', { s: result.score, w: result.wall, k: result.bricks, c: result.maxCombo, p: result.powers, df: result.level, n: summary.attempts,
                         o: o || '', vs: target ? target.score : '' });
+        sendMatch(game, summary);
         //  A portal that embeds the game with its SDK shows its own game-over screen over this one.
         //  The shared celebration (js/neon-fx.js, one for every Neon game): a win or a tie against a score to beat,
         //  a new best of the day, or a loss against a score to beat. On the card, or over the game inside a portal.
@@ -367,7 +397,7 @@
         sharedDay: sharedDay, otherDay: otherDay, playToday: playToday, target: target, outcome: outcome, lastResult: lastResult,
         todayProgress: todayProgress, currentStreak: currentStreak, recordRun: recordRun,
         shareText: shareText, shareUrl: shareUrl, shareMessage: shareMessage, withUtm: withUtm, wallRow: wallRow,
-        track: track, trackArrival: trackArrival, sent: sent,
+        track: track, trackArrival: trackArrival, sent: sent, matches: matches, sendMatch: sendMatch,
         onRunStart: onRunStart, onGameOver: onGameOver, hideOverlay: hideOverlay, locked: locked,
         embedded: embedded, onPortal: onPortal
     };

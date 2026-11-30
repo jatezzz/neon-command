@@ -145,6 +145,8 @@
         this.events.push(e);
         if (window.NeonStage) { window.NeonStage.event(name, e); }      // the shared universe reacts (neon-stage.js)
         if (this.events.length > 4000) { this.events.shift(); }
+        var c = this.counts;                              // per-run counters for the match summary (JOHN-427)
+        if (c) { if (name === 'order') { c.orders += 1; } else if (name === 'auto') { c.autos += 1; } else if (name === 'coach') { c.tips += 1; } else if (name === 'pause') { c.pauses += 1; } }
     };
 
     Game.prototype.resetRun = function () {
@@ -160,6 +162,7 @@
         this.botRng = mulberry(this.plan.seed);
         this.botThink = 0; this.botWant = null; this.botMode = 'gather';
         this.stats = { kills: 0, built: 0, crystals: 0, lost: 0, damage: 0 };
+        this.counts = { orders: 0, autos: 0, tips: 0, pauses: 0, frames: 0, wall: 0 };
         this.endFor = 0;
         this.reported = -1;
         this.goalPassed = false;
@@ -691,6 +694,16 @@
         else { this.sound.tone(300, 0.6, 'sawtooth', 0.08, 60); }
         this.state = 'ending'; this.endFor = 2.0;
         this.announce();
+    };
+
+    //  One anonymous summary per finished game, sent by js/daily.js to the portal's /t/match (JOHN-427).
+    Game.prototype.matchSummary = function () {
+        var c = this.counts || {}, b = this.bought || {};
+        return { level: this.level, won: !!this.won, score: this.score, battle_s: Math.round(this.battle),
+                 spark: b.spark || 0, lancer: b.lancer || 0, bulwark: b.bulwark || 0, built: this.stats.built,
+                 kills: this.stats.kills, lost: this.stats.lost, crystals: this.stats.crystals,
+                 orders: c.orders || 0, autos: c.autos || 0, tips: c.tips || 0, pauses: c.pauses || 0,
+                 load_ms: this.loadMs || 0, fps: c.wall > 1 ? Math.round(c.frames / c.wall) : null, errors: window.__ncErrors || 0 };
     };
 
     Game.prototype.gameOver = function () {
@@ -1272,6 +1285,7 @@
         if (this.last == null) { this.last = now; }
         var elapsed = Math.min((now - this.last) / 1000, 0.1);
         this.last = now;
+        if (this.state === 'play' && !this.paused && this.counts) { this.counts.frames += 1; this.counts.wall += elapsed; }
         if (!this.paused) { this.acc = (this.acc || 0) + elapsed; while (this.acc >= STEP) { this.update(STEP); this.acc -= STEP; } }
         else { this.time += elapsed; }
         this.draw();
@@ -1279,6 +1293,7 @@
     };
     Game.prototype.start = function () {
         var self = this;
+        this.loadMs = Math.round(window.performance && window.performance.now ? window.performance.now() : 0);
         if (window.PortalSDK && window.PortalSDK.on) {
             window.PortalSDK.on('PAUSE', function () { self.pause(); });
             window.PortalSDK.on('RESUME', function () { self.resume(); });
