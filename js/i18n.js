@@ -152,6 +152,10 @@
             'info.unmute': 'activar sonido',
             'info.source': 'código en GitHub',
             'info.portal': 'más juegos',
+            'maker.by': 'por John Trujillo ↗',
+            'maker.name': 'Hecho por John Trujillo,',
+            'maker.what': 'un ingeniero con agentes de IA. Simulación determinista a 120 Hz y repeticiones verificables.',
+            'maker.how': 'Cómo lo construí →',
             'rec.neon-raiders': 'Arcade de naves: supera al bot.',
             'rec.neon-highway': 'Carrera synthwave: mejora tu vuelta más rápida.'
         },
@@ -294,6 +298,10 @@
             'info.unmute': 'unmute',
             'info.source': 'source on GitHub',
             'info.portal': 'more games',
+            'maker.by': 'by John Trujillo ↗',
+            'maker.name': 'Built by John Trujillo,',
+            'maker.what': 'one engineer shipping with AI agents. Deterministic 120 Hz simulation and verifiable replays.',
+            'maker.how': 'How I built it →',
             'rec.neon-raiders': 'Space shooter: beat the bot.',
             'rec.neon-highway': 'Synthwave racer: beat your fastest lap.'
         },
@@ -436,6 +444,10 @@
             'info.unmute': "取消静音",
             'info.source': "GitHub 源代码",
             'info.portal': "更多游戏",
+            'maker.by': "作者 John Trujillo ↗",
+            'maker.name': "由 John Trujillo 打造，",
+            'maker.what': "一位借助 AI 智能体交付的工程师。120 Hz 确定性模拟，可验证的回放。",
+            'maker.how': "我是怎么做的 →",
             'rec.neon-raiders': "太空射击：打败机器人。",
             'rec.neon-highway': "合成波赛车：刷新你的最快圈速。"
         }

@@ -19,6 +19,7 @@
         portalHost: 'games.johnandrestrujillo.com',
         playPath: '/play/neon-command',
         eventsPath: '/e',
+        maker: 'https://johnandrestrujillo.com/',   // who builds the game: the Neon Command case on his portfolio (JOHN-427)
         ver: '20261130guide1',               // sent with each match summary (JOHN-427)
         firstDay: '2026-11-22',          // challenge #1 (launch day)
         buttonsDelayMs: 700,             // game-over buttons ignore taps at first (players are still tapping)
@@ -336,7 +337,25 @@
         }
     }
 
+    //  "Built by John Trujillo · How I built it": one link to the game's case on the portfolio (JOHN-427).
+    //  medium = where the link was (gameover = the card after a battle, ingame = the line under the help).
+    function makerUrl(medium) {
+        return CONFIG.maker + '?utm_source=openarcade&utm_medium=' + medium + '&utm_campaign=' + CONFIG.game +
+            '&utm_content=' + hostKind() + '#' + CONFIG.game;
+    }
+    function bindMaker(id, medium) {
+        var a = el(id);
+        if (!a) { return; }
+        a.href = makerUrl(medium);
+        //  pf = a click from the game to the portfolio: the jump we want to measure, with the variant and the battle.
+        a.addEventListener('click', function () { track('pf', { med: medium, x: EXP_ID + ':' + exp.v, n: runsHere, nb: newbie ? 1 : '' }); });
+    }
+
     function bind() {
+        bindMaker('makerLink', 'ingame');
+        bindMaker('goMaker', 'gameover');
+        //  Inside the portal the page above the game already names who builds it.
+        if (el('makerLine')) { el('makerLine').hidden = embedded && onPortal; }
         overlay = el('gameover');
         if (!overlay) { return; }
         el('goShare').addEventListener('click', share);
@@ -436,7 +455,7 @@
         CONFIG: CONFIG, today: today, challengeNumber: challengeNumber, rng: rng,
         sharedDay: sharedDay, otherDay: otherDay, playToday: playToday, target: target, outcome: outcome, lastResult: lastResult,
         todayProgress: todayProgress, currentStreak: currentStreak, recordRun: recordRun,
-        shareText: shareText, shareUrl: shareUrl, shareMessage: shareMessage, withUtm: withUtm, wallRow: wallRow,
+        shareText: shareText, shareUrl: shareUrl, shareMessage: shareMessage, withUtm: withUtm, makerUrl: makerUrl, wallRow: wallRow,
         track: track, trackArrival: trackArrival, sent: sent, matches: matches, sendMatch: sendMatch,
         trackingAllowed: trackingAllowed, isOwn: isOwn,
         onRunStart: onRunStart, guideOn: guideOn, exp: function () { return exp; }, onGameOver: onGameOver, hideOverlay: hideOverlay, locked: locked,
