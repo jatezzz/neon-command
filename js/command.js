@@ -54,6 +54,8 @@
     BACKDROP.src = 'img/bg.jpg?v=1';
     function t(key, vars) { return I ? I.t(key, vars) : key; }
     function num(n) { return I ? I.number(n) : String(n); }
+    function now() { return window.performance && window.performance.now ? window.performance.now() : Date.now(); }
+    function fs(f, k) { return f && f[k] !== null && f[k] !== undefined ? Math.round(f[k]) : null; }
     function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
     function dist2(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return dx * dx + dy * dy; }
     function calm() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -166,6 +168,9 @@
         //  Replay record (JOHN-427 verified ranking): every player action with the simulation step it happened before.
         //  Same plan + same actions at the same steps = the same game, so the server can replay it and check the score.
         this.tick = 0; this.inputs = [];
+        //  First-minute funnel (JOHN-427 experiments): the battle second of the first order, buy, crystal and kill.
+        this.firsts = { order: null, buy: null, crystal: null, kill: null };
+        this.guide = null;
         this.endFor = 0;
         this.reported = -1;
         this.goalPassed = false;
@@ -190,6 +195,8 @@
         if (D) { D.onRunStart(); }
         this.log('run', { level: this.level });
         this.state = 'play';
+        if (this.titleS == null) { this.titleS = Math.max(0, Math.round((now() - (this.t0 || now())) / 1000)); }
+        if (D && D.guideOn && D.guideOn(this.level)) { this.guide = { step: 'gem', t: 0 }; this.log('guide', { step: 'gem' }); }
         var self = this;
         ['you', 'bot'].forEach(function (side) { START_ARMY.forEach(function (k) { self.spawn(side, k); }); });
         this.announce();
@@ -230,6 +237,7 @@
     Game.prototype.coachTick = function (dt) {
         var c = this.coach;
         if (c.life > 0) { c.life -= dt; }
+        if (this.guideTick(dt)) { return; }
         if (!c.on) { return; }
         c.gap -= dt;
         var self = this, mine = 0, kinds = { spark: 0, lancer: 0, bulwark: 0 }, botN = 0;
@@ -283,6 +291,56 @@
         this.log('assist', { n: idle.length, x: Math.round(goal.x), y: Math.round(goal.y) });
     };
 
+    //  Experiment guide1, variant b (JOHN-427): the first battle of a new player shows what to do, one step at a time,
+    //  with a pointer on the thing to touch. It only reads the battle (never changes it), so replays stay identical.
+    //  gem: tap a crystal to send the army there -> buy: spend energy on a unit -> goal: break the pink core.
+    Game.prototype.guideTick = function (dt) {
+        var g = this.guide, f = this.firsts;
+        if (!g || this.state !== 'play') { return false; }
+        g.t += dt;
+        var next = null;
+        if (g.step === 'gem' && f.order !== null) { next = f.buy !== null ? 'goal' : 'buy'; }
+        else if (g.step === 'buy' && (f.buy !== null || g.t > 12)) { next = 'goal'; }
+        else if (g.step === 'goal' && g.t > 5) { this.guide = null; this.log('guide', { step: 'done' }); return false; }
+        if (next) { g.step = next; g.t = 0; this.log('guide', { step: next }); }
+        return true;
+    };
+    Game.prototype.drawGuide = function (ctx) {
+        var g = this.guide;
+        if (!g || this.state !== 'play' || this.paused) { return; }
+        var pulse = 0.5 + 0.5 * Math.sin(this.time * 6), self = this, spot = null, label = null, ly = TOP + 62;
+        if (g.step === 'gem') {
+            var c = this.nearestFree();
+            if (c) { spot = { x: c.x, y: c.y, r: 24 }; }
+            label = t(this.touch ? 'guide.gem.touch' : 'guide.gem');
+        } else if (g.step === 'buy') {
+            var b = this.barLayout()[0];
+            spot = { x: b.x + b.w / 2, y: b.y + b.h / 2, box: b };
+            label = t('guide.buy'); ly = FIELD_B - 34;
+        } else {
+            var k = this.cores.bot;
+            spot = { x: k.x, y: k.y, r: CORE_R + 10 };
+            label = t('guide.goal'); ly = k.y + CORE_R + 46;
+        }
+        ctx.save();
+        if (spot) {
+            ctx.strokeStyle = '#ffdc3c'; ctx.lineWidth = 3; ctx.globalAlpha = 0.55 + 0.45 * pulse;
+            ctx.shadowColor = '#ffdc3c'; ctx.shadowBlur = 14;
+            if (spot.box) { roundRect(ctx, spot.box.x - 3, spot.box.y - 3, spot.box.w + 6, spot.box.h + 6, 10); ctx.stroke(); }
+            else { ctx.beginPath(); ctx.arc(spot.x, spot.y, spot.r + 6 * pulse, 0, Math.PI * 2); ctx.stroke(); }
+            //  The pointing hand, bobbing toward the spot (below it, or above the buy button).
+            ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+            var up = g.step === 'buy', hy = spot.y + (up ? -(spot.box.h / 2 + 22) : (spot.r || 20) + 22) + (up ? -1 : 1) * 6 * pulse;
+            ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(up ? '👇' : '👆', spot.x + (up ? 0 : 10), hy);
+        }
+        ctx.restore();
+        if (label) {
+            if (window.NeonStage && window.NeonStage.text) { window.NeonStage.text.plate(ctx, label, W / 2, ly, 15, '#ffdc3c', 0.8); }
+            else { self.center(ctx, label, ly, 15, '#ffdc3c', true); }
+        }
+    };
+
     Game.prototype.drawCoach = function (ctx) {
         var c = this.coach;
         if (this.state !== 'play' || this.paused || !c || !c.line || c.life <= 0) { return; }
@@ -329,6 +387,9 @@
         if (this.inputs && this.inputs.length < 20000) {
             this.inputs.push(a.a === 'o' ? [this.tick, 'o', a.x, a.y] : (a.u ? [this.tick, a.a, a.u] : [this.tick, a.a]));
         }
+        var f = this.firsts, at = Math.round(this.battle * 10) / 10;
+        if (f && a.a === 'o' && f.order === null) { f.order = at; }
+        if (f && a.a === 'b' && f.buy === null) { f.buy = at; }
         this.apply(a);
     };
     Game.prototype.apply = function (a) {
@@ -562,7 +623,7 @@
             var u = this.units[i];
             if (u.hp > 0) { continue; }
             this.burst(u.x, u.y, SIDE[u.side].color, 10);
-            if (u.side === 'bot') { this.stats.kills += 1; this.addScore(5); } else { this.stats.lost += 1; }
+            if (u.side === 'bot') { this.stats.kills += 1; this.addScore(5); if (this.firsts && this.firsts.kill === null) { this.firsts.kill = Math.round(this.battle * 10) / 10; } } else { this.stats.lost += 1; }
             this.sound.tone(u.side === 'bot' ? 220 : 160, 0.12, 'sawtooth', 0.05, 80, 'die');
             this.units.splice(i, 1);
         }
@@ -689,6 +750,7 @@
                 c.owner = side; c.progress = 0;
                 self.log('crystal', { side: side });
                 if (side === 'you') {
+                    if (self.firsts && self.firsts.crystal === null) { self.firsts.crystal = Math.round(self.battle * 10) / 10; }
                     self.addScore(25); self.sound.tone(660, 0.18, 'triangle', 0.07, 990);
                     if (self.coach.said.crystal === undefined && !self.coach.pending) { self.coach.pending = 'crystal'; }
                 }
@@ -740,7 +802,9 @@
                  spark: b.spark || 0, lancer: b.lancer || 0, bulwark: b.bulwark || 0, built: this.stats.built,
                  kills: this.stats.kills, lost: this.stats.lost, crystals: this.stats.crystals,
                  orders: c.orders || 0, autos: c.autos || 0, tips: c.tips || 0, pauses: c.pauses || 0,
-                 load_ms: this.loadMs || 0, fps: c.wall > 1 ? Math.round(c.frames / c.wall) : null, errors: window.__ncErrors || 0 };
+                 load_ms: this.loadMs || 0, fps: c.wall > 1 ? Math.round(c.frames / c.wall) : null, errors: window.__ncErrors || 0,
+                 first_order: fs(this.firsts, 'order'), first_buy: fs(this.firsts, 'buy'), first_crystal: fs(this.firsts, 'crystal'),
+                 first_kill: fs(this.firsts, 'kill'), title_s: this.titleS == null ? null : this.titleS };
     };
 
     Game.prototype.gameOver = function () {
@@ -1167,8 +1231,9 @@
         this.drawHud(ctx);
         this.drawBar(ctx);
         this.drawCoach(ctx);
+        this.drawGuide(ctx);
         if (this.fx.flash > 0) { ctx.fillStyle = this.fx.flashColor; ctx.globalAlpha = Math.min(0.3, this.fx.flash); ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
-        if (this.state === 'play' && this.battle < 6 && !this.paused) {
+        if (this.state === 'play' && this.battle < 6 && !this.paused && !this.guide) {     // guide1 b: the guide replaces it
             this.center(ctx, t(this.touch ? 'launch.touch' : 'launch.desktop'), FIELD_B - 130, 13, '#e0e0f0');
             this.center(ctx, t('tip.counter'), FIELD_B - 112, 12, '#b0b0c0');
         }
@@ -1331,6 +1396,7 @@
     Game.prototype.start = function () {
         var self = this;
         this.loadMs = Math.round(window.performance && window.performance.now ? window.performance.now() : 0);
+        this.t0 = now();
         if (window.PortalSDK && window.PortalSDK.on) {
             window.PortalSDK.on('PAUSE', function () { self.pause(); });
             window.PortalSDK.on('RESUME', function () { self.resume(); });

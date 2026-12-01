@@ -19,7 +19,7 @@
         portalHost: 'games.johnandrestrujillo.com',
         playPath: '/play/neon-command',
         eventsPath: '/e',
-        ver: '20261130rank',               // sent with each match summary (JOHN-427)
+        ver: '20261130guide1',               // sent with each match summary (JOHN-427)
         firstDay: '2026-11-22',          // challenge #1 (launch day)
         buttonsDelayMs: 700,             // game-over buttons ignore taps at first (players are still tapping)
         //  Games recommended on the game-over screen; one per day, in turn.
@@ -237,12 +237,47 @@
         if (/github\.io$/.test(h)) { return 'ghpages'; }
         return 'other';
     }
-    function sendMatch(game, summary) {
+    //  Experiments (JOHN-427). guide1: half of the browsers that never played get a guided first battle (b), the other
+    //  half the game as it was (a). The variant is a coin flip kept in this browser, not an id: it is the same for
+    //  everybody who got it. ?exp=a or ?exp=b forces one (tests). newbie = this browser had never played before this page.
+    var EXP_ID = 'guide1';
+    var exp = (function () {
+        var forced = (window.location.search.match(/[?&]exp=([ab])\b/) || [])[1];
+        var e = read('nc.exp', null);
+        if (forced) { e = { id: EXP_ID, v: forced }; write('nc.exp', e); }
+        if (!e || e.id !== EXP_ID || (e.v !== 'a' && e.v !== 'b')) { e = { id: EXP_ID, v: Math.random() < 0.5 ? 'a' : 'b' }; write('nc.exp', e); }
+        return e;
+    })();
+    var newbie = !read('nc.days', null);
+    var runsHere = 0;           // battles started on this page
+    function guideOn(level) { return exp.v === 'b' && newbie && runsHere === 1 && level !== 'hard'; }
+
+    //  Leaving in the middle of a battle (or on the title screen) also sends a summary, marked quit, so the first
+    //  minute can be measured: where people stop. rid is a random number per battle, only to tell a quit summary from
+    //  the finished one of the same battle (a tab hidden and then played to the end sends both).
+    var rid = '', quitSent = {};
+    function newRid() { rid = Math.random().toString(36).slice(2, 10); }
+    function onHide() {
+        var g = window.game;
+        if (!g || !g.matchSummary) { return; }
+        var stage = g.state === 'title' ? 'title' : (g.state === 'play' || g.state === 'ending' ? 'play' : null);
+        if (!stage || (stage === 'title' && runsHere > 0)) { return; }
+        var key = stage === 'title' ? 'title' : rid;
+        if (quitSent[key]) { return; }
+        quitSent[key] = true;
+        sendMatch(g, { attempts: todayProgress().attempts, streak: currentStreak() }, { quit: true, stage: stage });
+    }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { onHide(); } });
+    window.addEventListener('pagehide', onHide);
+
+    function sendMatch(game, summary, extra) {
         if (!game || !game.matchSummary) { return; }
         var m = game.matchSummary();
         m.game = CONFIG.game; m.day = today(); m.host = hostKind(); m.embed = embedded; m.lang = I.lang;
         m.attempts = summary.attempts; m.streak = summary.streak; m.ver = CONFIG.ver || '';
         m.syn = isOwn();
+        m.exp = EXP_ID + ':' + exp.v; m.newbie = newbie; m.rid = rid; m.quit = !!(extra && extra.quit);
+        m.stage = (extra && extra.stage) || 'over';
         matches.push(m);
         if (!trackingAllowed()) { return; }
         try {
@@ -384,6 +419,7 @@
 
     function onRunStart() {
         hideOverlay();
+        runsHere += 1; newRid();
         if (window.NeonFx) { window.NeonFx.preload(); }
         //  "Did this player come back?" without knowing who they are: the run reports how many different days this
         //  browser has played (dp) and the current streak (st). They are counts, not identifiers.
@@ -391,7 +427,7 @@
         if (!days || typeof days.count !== 'number') { days = { last: '', count: 0 }; }
         if (!otherDay() && days.last !== today()) { days = { last: today(), count: days.count + 1 }; write('nc.days', days); }
         track('run', { n: todayProgress().attempts + 1, sh: sharedDay ? 1 : '', dp: Math.max(days.count, 1), st: currentStreak(),
-                       vs: target ? target.score : '' });
+                       vs: target ? target.score : '', x: EXP_ID + ':' + exp.v, nb: newbie ? 1 : '' });
     }
 
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
@@ -403,7 +439,7 @@
         shareText: shareText, shareUrl: shareUrl, shareMessage: shareMessage, withUtm: withUtm, wallRow: wallRow,
         track: track, trackArrival: trackArrival, sent: sent, matches: matches, sendMatch: sendMatch,
         trackingAllowed: trackingAllowed, isOwn: isOwn,
-        onRunStart: onRunStart, onGameOver: onGameOver, hideOverlay: hideOverlay, locked: locked,
+        onRunStart: onRunStart, guideOn: guideOn, exp: function () { return exp; }, onGameOver: onGameOver, hideOverlay: hideOverlay, locked: locked,
         embedded: embedded, onPortal: onPortal
     };
 })();
