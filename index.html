@@ -110,6 +110,10 @@
                 line-height: 1.4;
             }
             #info p { margin: 2px 0; }
+            /* A wide window (the portal on a computer): the help goes beside the game, so the game gets the full height. */
+            body.wide { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 20px; }
+            body.wide #stage { margin: 0; }
+            body.wide #info { max-width: 240px; margin: 0; text-align: left; }
             #info a { color: #00f0ff; }
             .touch-only { display: none; }
             body.touch .touch-only { display: block; }
@@ -249,15 +253,15 @@
             </div>
         </div>
 
-        <script src="js/i18n.js?v=20261130guide1"></script>
+        <script src="js/i18n.js?v=20261130fit"></script>
         <script>window.NeonStageConfig = { game: 'neon-command', play: ['play'], over: ['over', 'ending'],
             muted: function () { return !!(window.game && game.sound && game.sound.mute); } };</script>
         <script src="js/neon-stage.js?v=20261127weak"></script>
         <script src="js/neon-fx.js?v=2"></script>
-        <script src="js/daily.js?v=20261130guide1"></script>
+        <script src="js/daily.js?v=20261130fit"></script>
         <script src="js/unit-art.js?v=20261127weak"></script>
-        <script src="js/command.js?v=20261130guide1"></script>
-        <script src="js/board.js?v=20261130guide1"></script>
+        <script src="js/command.js?v=20261130fit"></script>
+        <script src="js/board.js?v=20261130fit"></script>
         <script src="js/rec.js?v=20261127weak"></script>
         <script>
         (function () {
@@ -278,17 +282,24 @@
             var stage = document.getElementById('stage'), canvas = document.getElementById('gameCanvas');
             var info = document.getElementById('info');
 
-            //  The game is 400 x 640: as large as the screen allows, leaving room for the links under it.
+            //  The game is 400 x 640: as large as the screen allows, leaving room for the links under it, or beside it
+            //  when the window is wide (the portal on a computer gave the game only ~290 px of width with the links under it).
             function fit() {
-                var reserve = info.offsetHeight + 4;
-                var w = Math.min(window.innerWidth, (window.innerHeight - reserve) * 400 / 640, 560);
+                var full = (window.innerHeight - 8) * 400 / 640;
+                var wide = window.innerWidth > window.innerHeight && window.innerWidth - full >= 280;
+                document.body.classList.toggle('wide', wide);
+                var w = wide ? Math.min(full, window.innerWidth - 280, 560)
+                             : Math.min(window.innerWidth, (window.innerHeight - info.offsetHeight - 4) * 400 / 640, 560);
                 stage.style.width = Math.floor(w) + 'px';
+                //  The sound and pause buttons sit over the HUD's right corner: keep the energy clear of them (52 px).
+                if (window.game) { window.game.hudPad = Math.max(56, Math.ceil(52 * 400 / w)); }
             }
             fit();
 
             var game = new NeonCommand.Game(canvas);
             game.touch = touch;
             window.game = game;
+            fit();
             game.start();
             window.addEventListener('resize', function () { fit(); game.resize(); });
 

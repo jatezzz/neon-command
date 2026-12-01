@@ -1261,11 +1261,12 @@
         ctx.fillText('💎 ' + this.owned('you') + ' · ' + this.owned('bot') + '   ' + t('level.' + this.level), W / 2 - 20, 36);
         ctx.textAlign = 'right'; ctx.font = 'bold 15px Arial, sans-serif'; ctx.fillStyle = '#ffdc3c';
         if (this.ePulse > 0) { ctx.save(); ctx.shadowColor = '#ffdc3c'; ctx.shadowBlur = 14; ctx.font = 'bold 17px Arial, sans-serif'; }
-        ctx.fillText('⚡ ' + Math.floor(this.energy.you), W - 56, 18);
+        var pad = this.hudPad || 56;                        // room for the sound/pause buttons over the corner (index.html)
+        ctx.fillText('⚡ ' + Math.floor(this.energy.you), W - pad, 18);
         if (this.ePulse > 0) { ctx.restore(); }
         if (this.auto && this.state === 'play') {
-            ctx.save(); ctx.fillStyle = '#ffdc3c'; ctx.fillRect(W - 98, 29, 42, 13); ctx.fillStyle = '#05060f'; ctx.font = 'bold 9px Arial, sans-serif';
-            ctx.textAlign = 'center'; ctx.fillText(t('auto.pill'), W - 77, 36); ctx.restore();
+            ctx.save(); ctx.fillStyle = '#ffdc3c'; ctx.fillRect(W - pad - 42, 29, 42, 13); ctx.fillStyle = '#05060f'; ctx.font = 'bold 9px Arial, sans-serif';
+            ctx.textAlign = 'center'; ctx.fillText(t('auto.pill'), W - pad - 21, 36); ctx.restore();
         }
     };
 
