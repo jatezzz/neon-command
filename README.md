@@ -63,6 +63,17 @@ unidades, cuántas junta antes de atacar y qué tan seguido responde a lo que t�
 batalla ese día. Ganar da 1.000 puntos más un bono por rapidez y por el núcleo que conserves; perder da puntos por las
 unidades derribadas, el daño al núcleo enemigo y los cristales tomados. Detalles en [docs/DAILY.md](docs/DAILY.md).
 
+## La saga de Lumen · Capítulo 4: La guerra de los cristales
+
+Neon Command es el cuarto capítulo de la saga que empieza en Neon Raiders y termina en Neon Bastion ([LORE.md](LORE.md)).
+El núcleo rosa es la red de Nul, y los cristales guardan la memoria de Lumen.
+
+- **Cristales borrados.** Si tienes un cristal 45 s seguidos, la red de Nul lo borra: vuelve a ser neutral y nadie lo
+  puede tomar por 6 s. En sus últimos 10 s lo avisa un aro magenta punteado.
+- **Retomarlo rápido** (en los 12 s siguientes) da +20 de energía.
+- Es parte de la simulación, así que el ranking verificado repite exactamente lo mismo.
+- Al terminar, la tarjeta trae la última palabra de Nul y el enlace al capítulo 5.
+
 ## Probarlo en tu máquina
 
 ```

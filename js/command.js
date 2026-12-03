@@ -43,6 +43,10 @@
     var COUNTER_X = 2.5;                                  // damage against the unit you beat (the circle has to matter)
     var LEVEL_KEYS = ['easy', 'normal', 'hard'];
     var CAPTURE_R = 28, CAPTURE_TIME = 2.5;
+    //  La saga de Lumen, chapter 4: Nul's network erases a crystal you have held for ERASE_AFTER seconds in a row. It turns
+    //  neutral and nobody can take it for ERASE_LOCK seconds; retaking it within ERASE_BONUS_FOR seconds after that gives
+    //  ERASE_BONUS energy. Part of the simulation, so the ranking's server replay does exactly the same.
+    var ERASE_AFTER = 45, ERASE_LOCK = 6, ERASE_BONUS_FOR = 12, ERASE_BONUS = 20;
     var SIDE = { you: { color: '#00f0ff', dim: 'rgba(0,240,255,0.25)' }, bot: { color: '#ff00c8', dim: 'rgba(255,0,200,0.25)' } };
 
     var I = window.NeonI18n, D = window.NeonDaily;
@@ -158,12 +162,12 @@
         this.units = []; this.shots = []; this.particles = []; this.texts = [];
         this.cores = { you: { side: 'you', x: W / 2, y: FIELD_B - 34, hp: CORE_HP, cool: 0 }, bot: { side: 'bot', x: W / 2, y: TOP + 34, hp: CORE_HP, cool: 0 } };
         this.energy = { you: START_ENERGY, bot: START_ENERGY };
-        this.crystals = this.plan.crystals.map(function (c) { return { x: c.x, y: c.y, owner: null, progress: 0, by: null }; });
+        this.crystals = this.plan.crystals.map(function (c) { return { x: c.x, y: c.y, owner: null, progress: 0, by: null, since: 0, lock: 0, erasedAt: -99 }; });
         this.selected = 'all';
         this.rally = { x: W / 2, y: FIELD_B - 90 };
         this.botRng = mulberry(this.plan.seed);
         this.botThink = 0; this.botWant = null; this.botMode = 'gather';
-        this.stats = { kills: 0, built: 0, crystals: 0, lost: 0, damage: 0 };
+        this.stats = { kills: 0, built: 0, crystals: 0, lost: 0, damage: 0, erased: 0, retaken: 0 };
         this.counts = { orders: 0, autos: 0, tips: 0, pauses: 0, frames: 0, wall: 0 };
         //  Replay record (JOHN-427 verified ranking): every player action with the simulation step it happened before.
         //  Same plan + same actions at the same steps = the same game, so the server can replay it and check the score.
@@ -191,7 +195,10 @@
     };
 
     Game.prototype.startRun = function () {
+        if (window.NeonSaga && !this.sagaShown && !this.replaying) { var me = this; this.sagaShown = true; window.NeonSaga.cards(function () { me.startRun(); }); return; }
         this.resetRun();
+        this.said = {};
+        if (window.NeonSaga && !this.replaying) { window.NeonSaga.say('nul', 'start', 3400); }
         if (D) { D.onRunStart(); }
         this.log('run', { level: this.level });
         this.state = 'play';
@@ -402,6 +409,7 @@
     //  Replays a recorded battle headlessly (used by the server's verifier and the tests). Returns the outcome.
     Game.prototype.replay = function (level, inputs, maxSteps) {
         this.frame = function () {}; this.draw = function () {};
+        this.replaying = true;          // no story cards or saga lines in a replay
         this.setLevel(level); this.startRun();
         var i = 0, n = 0, lim = maxSteps || 120 * 1200;
         while (this.state !== 'over' && n < lim) {
@@ -513,6 +521,7 @@
             this.botUpdate(dt);
             this.moveUnits(dt);
             this.fight(dt);
+            this.erase(dt);
             this.capture(dt);
             this.moveShots(dt);
             if (this.cores.bot.hp <= 0) { this.finish(true); }
@@ -743,11 +752,17 @@
             var you = 0, bot = 0;
             self.units.forEach(function (u) { if (dist2(u, c) < CAPTURE_R * CAPTURE_R) { if (u.side === 'you') { you++; } else { bot++; } } });
             var side = you && !bot ? 'you' : (bot && !you ? 'bot' : null);
+            if (c.lock > 0) { return; }
             if (!side || side === c.owner) { if (!you && !bot) { c.progress = Math.max(0, c.progress - dt * 0.5); } return; }
             if (c.by !== side) { c.by = side; c.progress = 0; }
             c.progress += dt / CAPTURE_TIME;
             if (c.progress >= 1) {
-                c.owner = side; c.progress = 0;
+                c.owner = side; c.progress = 0; c.since = self.battle;
+                if (side === 'you' && self.battle - c.erasedAt <= ERASE_LOCK + ERASE_BONUS_FOR) {          // retaken quickly: Iris's answer
+                    c.erasedAt = -99; self.energy.you += ERASE_BONUS; self.stats.retaken += 1;
+                    self.texts.push({ x: c.x, y: c.y - 24, text: '+' + ERASE_BONUS + ' ⚡', life: 1.2, max: 1.2, color: '#ffdc3c' });
+                    self.sagaSay('retaken');
+                }
                 self.log('crystal', { side: side });
                 if (side === 'you') {
                     if (self.firsts && self.firsts.crystal === null) { self.firsts.crystal = Math.round(self.battle * 10) / 10; }
@@ -758,6 +773,24 @@
                 self.burst(c.x, c.y, SIDE[side].color, 14);
             }
         });
+    };
+
+    Game.prototype.erase = function (dt) {
+        var self = this;
+        this.crystals.forEach(function (c) {
+            if (c.lock > 0) { c.lock = Math.max(0, c.lock - dt); }
+            if (c.owner !== 'you' || self.battle - c.since < ERASE_AFTER) { return; }
+            c.owner = null; c.progress = 0; c.by = null; c.lock = ERASE_LOCK; c.erasedAt = self.battle;
+            self.stats.erased += 1; self.log('erased');
+            self.burst(c.x, c.y, '#8a8a96', 16);
+            self.texts.push({ x: c.x, y: c.y - 24, text: t('saga.erased'), life: 1.4, max: 1.4, color: '#ff00c8' });
+            self.sound.tone(196, 0.4, 'sine', 0.05, 147);
+            self.sagaSay('erased');
+        });
+    };
+    Game.prototype.sagaSay = function (key) {
+        if (!window.NeonSaga || this.replaying || this.said[key]) { return; }
+        this.said[key] = true; window.NeonSaga.say(null, key, 3000);
     };
 
     Game.prototype.addScore = function (points) {
@@ -815,6 +848,7 @@
         if (D) {
             D.onGameOver(this); share = D.shareMessage(); last = D.lastResult();
             this.best = D.todayProgress().best; this.streak = D.currentStreak();
+            if (window.NeonSaga) { window.NeonSaga.quiet(); window.NeonSaga.gameOver(); }
         }
         if (window.PortalSDK && window.PortalSDK.gameOver) {
             var sdkArgs = [this.score, { level: this.won ? 1 : 0, share: share, outcome: last && last.outcome,
@@ -1136,7 +1170,12 @@
         if (this.fx.shake > 0 && !this.paused) { ctx.translate((Math.random() - 0.5) * this.fx.mag * 2, (Math.random() - 0.5) * this.fx.mag * 2); }
         //  Crystals.
         this.crystals.forEach(function (c) {
-            var col = c.owner ? SIDE[c.owner].color : '#ffdc3c';
+            var col = c.lock > 0 ? '#7a7a88' : (c.owner ? SIDE[c.owner].color : '#ffdc3c');
+            if (c.lock > 0) { ctx.save(); ctx.strokeStyle = '#ff00c8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.x, c.y, CAPTURE_R + 4, -Math.PI / 2, -Math.PI / 2 + c.lock / ERASE_LOCK * Math.PI * 2); ctx.stroke(); ctx.restore(); }
+            else if (c.owner === 'you' && self.battle - c.since > ERASE_AFTER - 10) {
+                ctx.save(); ctx.globalAlpha = 0.4 + 0.4 * Math.abs(Math.sin(self.time * 6)); ctx.strokeStyle = '#ff00c8'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.arc(c.x, c.y, CAPTURE_R + 4, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+            }
             ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 12; ctx.fillStyle = col; ctx.globalAlpha = 0.9;
             ctx.beginPath(); ctx.moveTo(c.x, c.y - 11); ctx.lineTo(c.x + 7, c.y); ctx.lineTo(c.x, c.y + 11); ctx.lineTo(c.x - 7, c.y); ctx.closePath(); ctx.fill();
             ctx.restore();

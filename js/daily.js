@@ -20,7 +20,7 @@
         playPath: '/play/neon-command',
         eventsPath: '/e',
         maker: 'https://johnandrestrujillo.com/',   // who builds the game: the Neon Command case on his portfolio (JOHN-427)
-        ver: '20261130guide1',               // sent with each match summary (JOHN-427)
+        ver: '20261203saga4',               // sent with each match summary (JOHN-427)
         firstDay: '2026-11-22',          // challenge #1 (launch day)
         buttonsDelayMs: 700,             // game-over buttons ignore taps at first (players are still tapping)
         //  Games recommended on the game-over screen; one per day, in turn.
