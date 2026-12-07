@@ -24,7 +24,7 @@
             cards: [
                 { who: 'iris', es: 'Lumen guarda sus recuerdos como luz. Esta noche Iris hace su primera guardia como vigía.', en: 'Lumen keeps its memories as light. Tonight Iris stands her first watch.', zh: 'Lumen 把记忆化作光。今晚，Iris 第一次站岗。' },
                 { who: 'nul', es: 'Del cielo bajan formas grises, en filas, sin prisa. Son los Borrados de Nul: no destruyen, apagan.', en: 'Grey shapes come down from the sky, in rows, unhurried. Nul\'s Erased: they don\'t destroy, they switch off.', zh: '灰色的形体从天而降，排成行，不慌不忙。它们是 Nul 的“抹除者”：不毁灭，只熄灭。' },
-                { who: 'nul', es: 'Cuidado con los grises: sus bombas no te dañan, te hacen olvidar. Derríbalos y rescatas un recuerdo.', en: 'Watch the grey ones: their bombs don\'t hurt, they make you forget. Shoot them down to rescue a memory.', zh: '小心灰色的：它们的炸弹不伤人，只让你遗忘。击落它们就能救回一段记忆。' }
+                { who: 'iris', es: 'Cuidado con los grises: sus bombas no te dañan, te hacen olvidar. Derríbalos y rescatas un recuerdo.', en: 'Watch the grey ones: their bombs don\'t hurt, they make you forget. Shoot them down to rescue a memory.', zh: '小心灰色的：它们的炸弹不伤人，只让你遗忘。击落它们就能救回一段记忆。' }
             ],
             lines: {
                 start: { who: 'nul', es: 'Nul: «Buenas noches, Lumen. No vengo a hacer daño.»', en: 'Nul: "Good evening, Lumen. I mean no harm."', zh: 'Nul：“晚上好，Lumen。我没有恶意。”' },
@@ -38,7 +38,7 @@
             cards: [
                 { who: 'nul', es: 'Hay recuerdos que hacen ruido. Nul los encierra en muros, para que ya no duelan.', en: 'Some memories are loud. Nul walls them in, so they stop hurting.', zh: '有些记忆太吵。Nul 把它们封进墙里，让它们不再疼。' },
                 { who: 'iris', es: 'Cada ladrillo que rompes suelta un recuerdo. Iris no deja ninguno encerrado.', en: 'Every brick you break sets a memory free. Iris leaves none walled in.', zh: '你打碎的每一块砖都会放出一段记忆。Iris 不让任何记忆被关着。' },
-                { who: 'nul', es: 'Cuidado con los grises: el silencio pasa a sus vecinos. Rompe el gris del aro magenta y todo vuelve a su color.', en: 'Watch the grey ones: the silence spreads to their neighbours. Break the grey one with the magenta ring and colour comes back.', zh: '小心灰砖：沉默会传给旁边的砖。打碎带洋红光圈的那块，颜色就会回来。' }
+                { who: 'iris', es: 'Cuidado con los grises: el silencio pasa a sus vecinos. Rompe el gris del aro magenta y todo vuelve a su color.', en: 'Watch the grey ones: the silence spreads to their neighbours. Break the grey one with the magenta ring and colour comes back.', zh: '小心灰砖：沉默会传给旁边的砖。打碎带洋红光圈的那块，颜色就会回来。' }
             ],
             lines: {
                 start: { who: 'nul', es: 'Nul: «Un muro más. Así será más fácil olvidar.»', en: 'Nul: "One more wall. It makes forgetting easier."', zh: 'Nul：“再多一堵墙。这样遗忘会更容易。”' },
@@ -50,8 +50,8 @@
         3: {
             cards: [
                 { who: 'iris', es: 'Lumen vuelve a levantar sus balizas: torres de luz que alumbran los sectores. Cuanto más alta, más lejos llega.', en: 'Lumen raises its beacons again: towers of light over the sectors. The higher, the farther the light reaches.', zh: 'Lumen 重新建起信标：照亮各区的光之塔。越高，光照得越远。' },
-                { who: 'nul', es: 'Nul no tumba torres. Mira cómo construyes, y aprende.', en: 'Nul does not knock towers down. It watches how you build, and learns.', zh: 'Nul 不推倒高塔。他看你怎么建，然后学会。' },
-                { who: 'nul', es: 'Desde el piso 10 te lee: si sueltas tarde, los bloques corren más; si temprano, menos. Un piso perfecto lo confunde.', en: 'From floor 10 it reads you: drop late and blocks get faster, drop early and they slow down. A perfect floor confuses it.', zh: '从第 10 层开始他会读你：你放晚了，方块就更快；放早了，就更慢。一次完美落下会让他困惑。' }
+                { who: 'nul', es: 'Nul no tumba torres. Mira cómo construyes, y aprende.', en: 'Nul does not knock towers down. It watches how you build, and learns.', zh: 'Nul 不推倒高塔。它看你怎么建，然后学会。' },
+                { who: 'iris', es: 'Desde el piso 10 te lee: si sueltas tarde, los bloques corren más; si temprano, menos. Un piso perfecto lo confunde.', en: 'From floor 10 it reads you: drop late and blocks get faster, drop early and they slow down. A perfect floor confuses it.', zh: '从第 10 层开始它会读你：你放晚了，方块就更快；放早了，就更慢。一次完美落下会让它困惑。' }
             ],
             lines: {
                 start: { who: 'nul', es: 'Nul: «Construye. Yo solo miro.»', en: 'Nul: "Build. I\'m only watching."', zh: 'Nul：“建吧。我只是看着。”' },
@@ -65,7 +65,7 @@
             cards: [
                 { who: 'iris', es: 'Los cristales guardan la memoria de Lumen y le dan su energía. Quien los tiene, recuerda.', en: 'The crystals keep Lumen\'s memory and give it its energy. Whoever holds them remembers.', zh: '水晶保存着 Lumen 的记忆，也给它能量。谁拥有水晶，谁就记得。' },
                 { who: 'nul', es: 'El núcleo rosa es la red de Nul. Sus tropas no odian: solo quieren que todo quede quieto.', en: 'The pink core is Nul\'s network. Its troops don\'t hate: they only want everything to be still.', zh: '粉色核心是 Nul 的网络。它的部队没有恨意：只想让一切静止。' },
-                { who: 'nul', es: 'Si tienes un cristal 45 s seguidos, Nul lo borra: queda neutral y nadie lo toma por 6 s. Retómalo rápido y ganas energía.', en: 'Hold a crystal 45 s in a row and Nul erases it: neutral, untouchable for 6 s. Take it back fast for extra energy.', zh: '你连续占领一颗水晶 45 秒，Nul 就会抹除它：变回中立，6 秒内谁都拿不到。迅速夺回能获得额外能量。' }
+                { who: 'iris', es: 'Si tienes un cristal 45 s seguidos, Nul lo borra: queda neutral y nadie lo toma por 6 s. Retómalo rápido y ganas energía.', en: 'Hold a crystal 45 s in a row and Nul erases it: neutral, untouchable for 6 s. Take it back fast for extra energy.', zh: '你连续占领一颗水晶 45 秒，Nul 就会抹除它：变回中立，6 秒内谁都拿不到。迅速夺回能获得额外能量。' }
             ],
             lines: {
                 start: { who: 'nul', es: 'Nul: «Los cristales pesan. Déjame cargarlos.»', en: 'Nul: "Crystals are heavy. Let me carry them."', zh: 'Nul：“水晶很重。让我来背吧。”' },
@@ -75,7 +75,13 @@
             }
         },
         5: { cards: [], lines: {
-                over: { who: 'iris', es: 'Iris: «Recordar duele. Por eso vale la pena.»', en: 'Iris: "Remembering hurts. That is why it matters."', zh: 'Iris：“记得会痛。所以才有意义。”' } } }
+                over: { who: 'iris', es: 'Iris: «Recordar duele. Por eso vale la pena.»', en: 'Iris: "Remembering hurts. That is why it matters."', zh: 'Iris：“记得会痛。所以才有意义。”' } },
+            //  An epilogue per ending (LORE.md v0.3). After "rest" Iris has no last word: she gave it away.
+            epi: {
+                win: { es: 'Entre los píxeles de Nul queda un cristal magenta. Nadie sabe qué guarda. Iris lo levanta y no lo suelta.', en: 'Among Nul\'s pixels lies a magenta crystal. Nobody knows what it keeps. Iris picks it up and does not let go.', zh: 'Nul 散开的像素里留下一颗洋红色的水晶。没人知道里面藏着什么。Iris 把它拾起，再也没有放手。' },
+                rest: { es: 'Esa noche Lumen durmió sin sueños. En el Umbral, Nul guardó una luz cian más, la última, con mucho cuidado.', en: 'That night Lumen slept without dreams. At the Threshold, Nul kept one more cyan light, the last one, very carefully.', zh: '那一夜，Lumen 无梦而眠。在门槛处，Nul 小心翼翼地收起了又一道青色的光——最后一道。', silent: true },
+                lose: { es: 'Al amanecer, una vigía nueva encuentra una espada de luz en el suelo. No sabe de quién es. La levanta.', en: 'At dawn a new watcher finds a sword of light on the ground. She does not know whose it was. She picks it up.', zh: '黎明时，一名新的守望者在地上发现一把光剑。她不知道它属于谁。她把它拾了起来。' }
+            } }
     };
     var UI = {
         tap: { es: 'toca para seguir', en: 'tap to continue', zh: '点击继续' },
@@ -106,7 +112,7 @@
             '.saga-plate{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:8000;max-width:min(360px,92vw);padding:7px 12px;' +
             'border-radius:9px;background:rgba(6,8,22,.88);border:1px solid #ff00c8;color:#ff00c8;font:bold 13px "Trebuchet MS",system-ui,sans-serif;' +
             'text-align:center;pointer-events:none;transition:opacity .4s}.saga-plate.iris{border-color:#00f0ff;color:#00f0ff}' +
-            '.saga-last{font-size:13px;font-weight:bold;margin:8px 0 2px}.saga-next{display:block;margin:10px 0 4px;font-size:13px;color:#ffdc3c;text-decoration:none}.saga-ch{font-size:11px;color:#b0b0c0;margin-top:8px}' +
+            '.saga-last{font-size:13px;font-weight:bold;margin:8px 0 2px}.saga-next{display:block;margin:10px 0 4px;font-size:13px;color:#ffdc3c;text-decoration:none}.saga-ch{font-size:11px;color:#b0b0c0;margin-top:8px}.saga-epi{font-size:12px;font-style:italic;color:#d8d0ff;line-height:1.4;margin:8px 0 2px}' +
             '@keyframes sagaIn{from{opacity:0}to{opacity:1}}';
         var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
     }
@@ -154,11 +160,13 @@
         },
         quiet: function () { if (plate) { clearTimeout(plateTimer); plate.style.opacity = '0'; } },
         //  "Chapter n of 5" and a link to the next chapter, on the game-over card.
-        gameOver: function () {
+        gameOver: function (kind) {
             var card = document.querySelector('#gameover .card'); if (!card) { return; }
             var box = card.querySelector('.saga-box'); if (box) { box.remove(); }
             box = el('div', 'saga-box');
-            var last = TEXT[chapter].lines.over;          // the chapter's last word, on the card
+            var epi = TEXT[chapter].epi && kind ? TEXT[chapter].epi[kind] : null;          // the ending's epilogue (chapter 5)
+            if (epi) { box.appendChild(el('div', 'saga-epi', L(epi))); }
+            var last = epi && epi.silent ? null : TEXT[chapter].lines.over;          // the chapter's last word, on the card
             if (last) { var q = el('div', 'saga-last', L(last)); q.style.color = last.who === 'iris' ? '#00f0ff' : '#ff00c8'; box.appendChild(q); }
             box.appendChild(el('div', 'saga-ch', fill(L(UI.chapter), { n: chapter }) + ' · ' + L(CHAPTERS[chapter - 1])));
             var nx = CHAPTERS[chapter], a = el('a', 'saga-next');
