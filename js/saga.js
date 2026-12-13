@@ -83,6 +83,63 @@
                 lose: { es: 'Al amanecer, una vigía nueva encuentra una espada de luz en el suelo. No sabe de quién es. La levanta.', en: 'At dawn a new watcher finds a sword of light on the ground. She does not know whose it was. She picks it up.', zh: '黎明时，一名新的守望者在地上发现一把光剑。她不知道它属于谁。她把它拾了起来。' }
             } }
     };
+    //  The city lives with you (LORE.md canon v1.0). Every character moves on with the DAYS you play (not the number of
+    //  games), counted across all five Neon games, because Lumen is one world. Text and drawing only: never the game.
+    //  Stages: 0 = days 1-3, 1 = days 4-10, 2 = days 11-30, 3 = more than 30.
+    var LIFE = {
+        nul: [
+            { es: 'Nul: «Buenas noches, Lumen.»', en: 'Nul: "Good evening, Lumen."', zh: 'Nul：“晚上好，Lumen。”' },
+            { es: 'Nul: «Otra vez aquí. No te acuerdas de mí, ¿verdad? Yo sí.»', en: 'Nul: "Here again. You don\'t remember me, do you? I do."', zh: 'Nul：“又来了。你不记得我了，对吧？我记得。”' },
+            { es: 'Nul: «Ya llevas {d} noches. Sé cómo juegas mejor que tú.»', en: 'Nul: "{d} nights now. I know how you play better than you do."', zh: 'Nul：“已经 {d} 个夜晚了。我比你更了解你怎么玩。”' },
+            { es: 'Nul: «¿Por qué sigues volviendo? {d} noches… Empiezo a entenderte.»', en: 'Nul: "Why do you keep coming back? {d} nights… I begin to understand you."', zh: 'Nul：“你为什么一直回来？{d} 个夜晚……我开始懂你了。”' }
+        ],
+        iris: [
+            { es: 'Iris: «Primera guardia. No mires el Núcleo, mira el cielo.»', en: 'Iris: "First watch. Don\'t look at the Core, look at the sky."', zh: 'Iris：“第一次站岗。别看核心，看天空。”' },
+            { es: 'Iris: «Ámbar dice que lo escrito no se lo puede llevar.»', en: 'Iris: "Amber says what is written can\'t be taken."', zh: 'Iris：“琥珀说，写下来的东西他拿不走。”' },
+            { es: 'Iris: «Si te leen, cambia el paso.»', en: 'Iris: "If they read you, change your step."', zh: 'Iris：“如果被看穿了，就换个步法。”' },
+            { es: 'Iris: «Recordar no es cargar. Ya lo entendí.»', en: 'Iris: "Remembering isn\'t carrying. I get it now."', zh: 'Iris：“记得不等于背负。我明白了。”' }
+        ],
+        amber: [
+            { es: 'Ámbar: «Bienvenida, vigía. Mañana cuéntame todo lo que recuerdes.»', en: 'Amber: "Welcome, watcher. Tomorrow, tell me all you remember."', zh: '琥珀：“欢迎你，守望者。明天把你记得的都告诉我。”' },
+            { es: 'Ámbar: «Encuentra el ladrillo que sostiene a los otros.»', en: 'Amber: "Find the brick that holds up the others."', zh: '琥珀：“找到撑住其他砖的那一块。”' },
+            { es: 'Ámbar: «Esta noche mandas tú. Yo ya mandé muchas.»', en: 'Amber: "Tonight you lead. I have led many nights."', zh: '琥珀：“今晚你来指挥。我已经指挥过很多夜了。”' },
+            { es: 'El puesto de Ámbar está vacío. En la mesa queda su cuaderno.', en: 'Amber\'s post is empty. Her notebook is still on the table.', zh: '琥珀的岗位空了。桌上还留着她的笔记本。' }
+        ],
+        quartz: [
+            { es: 'Cuarzo: «…» (está contando)', en: 'Quartz: "…" (she is counting)', zh: '石英：“……”（她在数）' },
+            { es: 'Cuarzo: «Cuarenta y ocho. Cuarenta y ocho.»', en: 'Quartz: "Forty-eight. Forty-eight."', zh: '石英：“四十八。四十八。”' },
+            { es: 'Cuarzo: «La noche se repite. La noche se repite.»', en: 'Quartz: "The night repeats. The night repeats."', zh: '石英：“夜晚在重复。夜晚在重复。”' },
+            { es: 'Cuarzo se fue al norte. Dejó escrito: «No me estoy rindiendo. Estoy contando.»', en: 'Quartz went north. She left a note: "I\'m not giving up. I\'m counting."', zh: '石英去了北方。她留下一句话：“我不是放弃。我在数。”' }
+        ],
+        onyx: [
+            { es: 'Ónix: «¡Buen trabajo, novata! Todos lo vimos.»', en: 'Onyx: "Good job, rookie! Everyone saw it."', zh: '缟玛瑙：“干得好，新人！大家都看到了。”' },
+            { es: 'Ónix: «Te cubrí el flanco esa noche, por si no lo notaste.»', en: 'Onyx: "I covered your flank that night, in case you didn\'t notice."', zh: '缟玛瑙：“那晚我替你守了侧翼，你可能没注意到。”' },
+            { es: 'Ónix: «Si hubieras seguido mi plan, no habrías fallado.»', en: 'Onyx: "If you\'d followed my plan, you wouldn\'t have failed."', zh: '缟玛瑙：“要是你照我的计划来，就不会失败。”' },
+            { es: 'El sector de Ónix está gris. Aceptó el descanso.', en: 'Onyx\'s sector is grey. He accepted the rest.', zh: '缟玛瑙的街区变灰了。他接受了安息。' }
+        ],
+        mara: [
+            null,
+            { es: 'Mara, la panadera, dejó un pan en tu ventana.', en: 'Mara the baker left a loaf on your windowsill.', zh: '面包师玛拉在你的窗台上放了一个面包。' },
+            { es: 'Mara: «{s} noches seguidas. Te guardé pan.»', en: 'Mara: "{s} nights in a row. I saved you some bread."', zh: '玛拉：“连续 {s} 个夜晚。我给你留了面包。”' },
+            { es: 'Mara: «Este es pan de invierno. No sé por qué, pero la gente se calla al comerlo.»', en: 'Mara: "This is winter bread. I don\'t know why, but people go quiet when they eat it."', zh: '玛拉：“这是冬日面包。不知为什么，大家吃的时候都会安静下来。”' }
+        ],
+        simon: [
+            null,
+            { es: 'Un niño, Simón, te mira desde una ventana.', en: 'A boy, Simon, watches you from a window.', zh: '一个叫西蒙的男孩从窗口望着你。' },
+            { es: 'Simón anotó en su cuaderno: «La vigía lleva {s} noches seguidas.»', en: 'Simon wrote in his notebook: "The watcher has kept {s} nights in a row."', zh: '西蒙在本子上写着：“守望者已经连续守了 {s} 个夜晚。”' },
+            { es: 'Simón: «Cuando sea grande, quiero ser vigía como tú.»', en: 'Simon: "When I grow up, I want to be a watcher like you."', zh: '西蒙：“我长大了，想成为像你一样的守望者。”' }
+        ]
+    };
+    //  Coming back after 3+ days away: warm, never guilt (canon v1.0).
+    var BACK = {
+        iris: { es: 'Iris: «Volviste. Te extrañé.»', en: 'Iris: "You came back. I missed you."', zh: 'Iris：“你回来了。我想你了。”' },
+        nul: { es: 'Nul: «Volviste. Nadie más se acordaba de ti. Yo sí.»', en: 'Nul: "You came back. Nobody else remembered you. I did."', zh: 'Nul：“你回来了。别人都不记得你了。我记得。”' }
+    };
+    //  If you once accepted Nul's offer in Bastion, Nul remembers it everywhere.
+    var RESTED = { es: 'Nul: «Una vez descansaste. ¿Por qué volviste?»', en: 'Nul: "You rested once. Why did you come back?"', zh: 'Nul：“你曾经安息过一次。为什么又回来了？”' };
+    var LIFE_ORDER = ['nul', 'iris', 'amber', 'quartz', 'onyx', 'mara', 'simon'];
+    var LIFE_COLOR = { nul: '#ff00c8', iris: '#00f0ff', amber: '#ffdc3c', quartz: '#d8d0ff', onyx: '#9aa0b8', mara: '#ffb37a', simon: '#9cd8ff' };
+
     var UI = {
         tap: { es: 'toca para seguir', en: 'tap to continue', zh: '点击继续' },
         chapter: { es: 'Capítulo {n} de 5 · La saga de Lumen', en: 'Chapter {n} of 5 · The Lumen saga', zh: '第 {n} 章 / 共 5 章 · Lumen 传说' },
@@ -112,11 +169,50 @@
             '.saga-plate{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:8000;max-width:min(360px,92vw);padding:7px 12px;' +
             'border-radius:9px;background:rgba(6,8,22,.88);border:1px solid #ff00c8;color:#ff00c8;font:bold 13px "Trebuchet MS",system-ui,sans-serif;' +
             'text-align:center;pointer-events:none;transition:opacity .4s}.saga-plate.iris{border-color:#00f0ff;color:#00f0ff}' +
-            '.saga-last{font-size:13px;font-weight:bold;margin:8px 0 2px}.saga-next{display:block;margin:10px 0 4px;font-size:13px;color:#ffdc3c;text-decoration:none}.saga-ch{font-size:11px;color:#b0b0c0;margin-top:8px}.saga-epi{font-size:12px;font-style:italic;color:#d8d0ff;line-height:1.4;margin:8px 0 2px}' +
+            '.saga-last{font-size:13px;font-weight:bold;margin:8px 0 2px}.saga-next{display:block;margin:10px 0 4px;font-size:13px;color:#ffdc3c;text-decoration:none}.saga-ch{font-size:11px;color:#b0b0c0;margin-top:8px}.saga-epi{font-size:12px;font-style:italic;color:#d8d0ff;line-height:1.4;margin:8px 0 2px}.saga-life{font-size:12px;line-height:1.4;margin:6px 0 2px;opacity:.95}' +
             '@keyframes sagaIn{from{opacity:0}to{opacity:1}}';
         var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
     }
     function seenKey() { return 'saga.c' + chapter + '.seen'; }
+
+    //  The shared life record: days played (any Neon game), the last day, whether Iris ever rested. Same origin only:
+    //  the portal (all five games under one domain) shares it; a game on its own page keeps its own.
+    var LIFE_KEY = 'saga.life';
+    function lifeRead() {
+        try { var v = JSON.parse(window.localStorage.getItem(LIFE_KEY)); if (v && typeof v.days === 'number') { return v; } } catch (err) { /* none */ }
+        return { days: 0, last: '', rested: false, restSaid: false, gap: 0 };
+    }
+    function lifeWrite(v) { try { window.localStorage.setItem(LIFE_KEY, JSON.stringify(v)); } catch (err) { /* private mode */ } }
+    function todayStr() {
+        if (window.NeonDaily && window.NeonDaily.today) { try { return String(window.NeonDaily.today()); } catch (err) { /* fall through */ } }
+        var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    function dayNum(s) { var p = String(s).split('-'); return p.length === 3 ? Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000 : NaN; }
+    function stageOf(days) { return days <= 3 ? 0 : (days <= 10 ? 1 : (days <= 30 ? 2 : 3)); }
+    //  One step per finished game: a new day counts once, and remembers how long you were away.
+    function lifeStep(ending) {
+        var v = lifeRead(), t = todayStr();
+        if (v.last !== t) {
+            var gap = v.last ? dayNum(t) - dayNum(v.last) : 0;
+            v.gap = isNaN(gap) ? 0 : gap; v.days += 1; v.last = t;
+        } else { v.gap = 0; }
+        if (ending === 'rest' && !v.rested) { v.rested = true; v.restSaid = false; }
+        lifeWrite(v);
+        return v;
+    }
+    //  Which character speaks today: one per day, rotating, so each visit shows someone else.
+    function lifeLine(v, streak) {
+        var st = stageOf(v.days), vars = { d: v.days, s: Math.max(streak || 0, 1) };
+        //  Back after 3+ days: Iris first (warm), Nul only if Iris already welcomed you back once before.
+        if (v.gap >= 3) { var nulTurn = !!v.backSeen; v.backSeen = true; lifeWrite(v); return { who: nulTurn ? 'nul' : 'iris', line: L(nulTurn ? BACK.nul : BACK.iris) }; }
+        //  Nul remembers that you rested, once: the next day you play after choosing to rest.
+        if (v.rested && !v.restSaid && v.gap >= 1) { v.restSaid = true; lifeWrite(v); return { who: 'nul', line: L(RESTED) }; }
+        for (var k = 0; k < LIFE_ORDER.length; k++) {
+            var who = LIFE_ORDER[(v.days + k) % LIFE_ORDER.length], ln = LIFE[who][st];
+            if (ln) { return { who: who, line: fill(L(ln), vars) }; }
+        }
+        return null;
+    }
 
     var Saga = {
         //  anchor: a selector (e.g. '#gameCanvas'); the dialog plate then sits just under that element instead of at the top.
@@ -166,6 +262,8 @@
             box = el('div', 'saga-box');
             var epi = TEXT[chapter].epi && kind ? TEXT[chapter].epi[kind] : null;          // the ending's epilogue (chapter 5)
             if (epi) { box.appendChild(el('div', 'saga-epi', L(epi))); }
+            var life = lifeLine(lifeStep(kind), window.NeonDaily && window.NeonDaily.currentStreak ? window.NeonDaily.currentStreak() : 0);
+            if (life) { var lq = el('div', 'saga-life', life.line); lq.style.color = LIFE_COLOR[life.who] || '#fff'; box.appendChild(lq); }
             var last = epi && epi.silent ? null : TEXT[chapter].lines.over;          // the chapter's last word, on the card
             if (last) { var q = el('div', 'saga-last', L(last)); q.style.color = last.who === 'iris' ? '#00f0ff' : '#ff00c8'; box.appendChild(q); }
             box.appendChild(el('div', 'saga-ch', fill(L(UI.chapter), { n: chapter }) + ' · ' + L(CHAPTERS[chapter - 1])));
@@ -176,7 +274,8 @@
             box.appendChild(a);
             var links = card.querySelector('#goLinks'); card.insertBefore(box, links || null);
         },
-        CHAPTERS: CHAPTERS
+        CHAPTERS: CHAPTERS,
+        life: function () { return lifeRead(); }, lifeLine: function (v, s) { return lifeLine(v, s); }, stageOf: stageOf
     };
     window.NeonSaga = Saga;
 }());
