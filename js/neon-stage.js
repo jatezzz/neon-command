@@ -451,7 +451,7 @@
     //  The cover art (img/cover.jpg) as the title screen's backdrop, top-aligned so the logo sits in its sky, dimmed.
     var COVER = new Image(), coverReady = false;
     COVER.onload = function () { coverReady = true; };
-    COVER.src = BASE + (CFG.cover || 'img/cover.jpg?v=1');
+    COVER.src = BASE + (CFG.cover || 'img/cover.jpg?v=lore1');
     function cover(ctx, x, y, w, h, dim) {
         if (!coverReady) { return false; }
         var s = Math.max(w / COVER.width, h / COVER.height), dw = COVER.width * s, dh = COVER.height * s;
