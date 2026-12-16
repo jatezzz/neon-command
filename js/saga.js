@@ -112,16 +112,16 @@
             { es: 'Cuarzo se fue al norte. Dejó escrito: «No me estoy rindiendo. Estoy contando.»', en: 'Quartz went north. She left a note: "I\'m not giving up. I\'m counting."', zh: '石英去了北方。她留下一句话：“我不是放弃。我在数。”' }
         ],
         onyx: [
-            { es: 'Ónix: «¡Buen trabajo, novata! Todos lo vimos.»', en: 'Onyx: "Good job, rookie! Everyone saw it."', zh: '缟玛瑙：“干得好，新人！大家都看到了。”' },
-            { es: 'Ónix: «Te cubrí el flanco esa noche, por si no lo notaste.»', en: 'Onyx: "I covered your flank that night, in case you didn\'t notice."', zh: '缟玛瑙：“那晚我替你守了侧翼，你可能没注意到。”' },
-            { es: 'Ónix: «Si hubieras seguido mi plan, no habrías fallado.»', en: 'Onyx: "If you\'d followed my plan, you wouldn\'t have failed."', zh: '缟玛瑙：“要是你照我的计划来，就不会失败。”' },
-            { es: 'El sector de Ónix está gris. Aceptó el descanso.', en: 'Onyx\'s sector is grey. He accepted the rest.', zh: '缟玛瑙的街区变灰了。他接受了安息。' }
+            { es: 'Azogue: «¡Buen trabajo, novata! Todos lo vimos.»', en: 'Quicksilver: "Good job, rookie! Everyone saw it."', zh: '水银：“干得好，新人！大家都看到了。”' },
+            { es: 'Azogue: «Te cubrí el flanco esa noche, por si no lo notaste.»', en: 'Quicksilver: "I covered your flank that night, in case you didn\'t notice."', zh: '水银：“那晚我替你守了侧翼，你可能没注意到。”' },
+            { es: 'Azogue: «Si hubieras seguido mi plan, no habrías fallado.»', en: 'Quicksilver: "If you\'d followed my plan, you wouldn\'t have failed."', zh: '水银：“要是你照我的计划来，就不会失败。”' },
+            { es: 'El sector de Azogue está gris. Aceptó el descanso.', en: 'Quicksilver\'s sector is grey. He accepted the rest.', zh: '水银的街区变灰了。他接受了安息。' }
         ],
         mara: [
             null,
-            { es: 'Mara, la panadera, dejó un pan en tu ventana.', en: 'Mara the baker left a loaf on your windowsill.', zh: '面包师玛拉在你的窗台上放了一个面包。' },
-            { es: 'Mara: «{s} noches seguidas. Te guardé pan.»', en: 'Mara: "{s} nights in a row. I saved you some bread."', zh: '玛拉：“连续 {s} 个夜晚。我给你留了面包。”' },
-            { es: 'Mara: «Este es pan de invierno. No sé por qué, pero la gente se calla al comerlo.»', en: 'Mara: "This is winter bread. I don\'t know why, but people go quiet when they eat it."', zh: '玛拉：“这是冬日面包。不知为什么，大家吃的时候都会安静下来。”' }
+            { es: 'Ascua, la panadera, dejó un pan en tu ventana.', en: 'Ember the baker left a loaf on your windowsill.', zh: '面包师余烬在你的窗台上放了一个面包。' },
+            { es: 'Ascua: «{s} noches seguidas. Te guardé pan.»', en: 'Ember: "{s} nights in a row. I saved you some bread."', zh: '余烬：“连续 {s} 个夜晚。我给你留了面包。”' },
+            { es: 'Ascua: «Este es pan de invierno. No sé por qué, pero la gente se calla al comerlo.»', en: 'Ember: "This is winter bread. I don\'t know why, but people go quiet when they eat it."', zh: '余烬：“这是冬日面包。不知为什么，大家吃的时候都会安静下来。”' }
         ],
         simon: [
             null,

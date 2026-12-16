@@ -90,3 +90,5 @@ en tiempo real: sus unidades, reglas y aspecto no copian ningún juego existente
 medición vienen de sus juegos hermanos [Neon Raiders](https://github.com/jatezzz/neon-raiders),
 [Neon Bricks](https://github.com/jatezzz/neon-bricks) y [Neon Stack](https://github.com/jatezzz/neon-stack). Este proyecto no
 está afiliado ni respaldado por los dueños de ningún juego ni de sus marcas.
+
+**Licencias:** el código es MIT ([LICENSE](LICENSE)). La historia, los personajes y el arte de La saga de Lumen son CC BY-NC 4.0 ([LICENSE-HISTORIA.md](LICENSE-HISTORIA.md)). Las obras de fans son bienvenidas: [FAN-WORKS.md](FAN-WORKS.md).
